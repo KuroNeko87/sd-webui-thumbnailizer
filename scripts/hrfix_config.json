@@ -1,0 +1,33 @@
+{
+  "enabled": true,
+  "activeProfile": "balanced",
+  "profiles": {
+    "soft": {
+      "blockNumber": 2,
+      "downscaleFactor": 1.5,
+      "startPercent": 0.0,
+      "endPercent": 0.25,
+      "downscaleAfterSkip": true,
+      "downscaleMethod": "bicubic",
+      "upscaleMethod": "bicubic"
+    },
+    "balanced": {
+      "blockNumber": 3,
+      "downscaleFactor": 2.0,
+      "startPercent": 0.0,
+      "endPercent": 0.35,
+      "downscaleAfterSkip": true,
+      "downscaleMethod": "bicubic",
+      "upscaleMethod": "bicubic"
+    },
+    "aggressive": {
+      "blockNumber": 4,
+      "downscaleFactor": 2.0,
+      "startPercent": 0.0,
+      "endPercent": 0.5,
+      "downscaleAfterSkip": true,
+      "downscaleMethod": "bicubic",
+      "upscaleMethod": "bicubic"
+    }
+  }
+}

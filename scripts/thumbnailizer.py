@@ -20,25 +20,31 @@ import gradio as gr
 from PIL import Image
 
 # Automatic1111 specific imports
-from modules import script_callbacks, shared, sd_models, processing, images
+from modules import script_callbacks, shared as webui_shared, sd_models, processing, images
 
 # Thumbnailizer script imports
 from override_settings import load_override_settings, apply_override_settings, create_override_settings_template
 
 
 # Pre-initialization
-ckpt_dir = shared.cmd_opts.ckpt_dir or sd_models.model_path #string
-script_dir = os.path.dirname(__file__) #string
-user_sets_file_path = os.path.join(script_dir, 'sets_user.json') #string
-user_blocklist_file_path = os.path.join(script_dir, 'blocklist_user.json') #string
+ckpt_dir = webui_shared.cmd_opts.ckpt_dir or sd_models.model_path
+script_dir = os.path.dirname(__file__)
+user_blocklist_file_path = os.path.join(script_dir, 'blocklist_user.json')
+
+# Dynamic sets selector
+available_sets_files = [f for f in os.listdir(script_dir) if f.startswith("sets_") and f.endswith(".json")]
+def get_sets_file_path(selected_file):
+    return os.path.join(script_dir, selected_file)
+# Default sets file (can be overwritten by dropdown selection)
+sets_file_path = get_sets_file_path("sets_user.json")
+
 # Check if sets_user.json exists, if it doesn't create it.
-if not os.path.exists(user_sets_file_path):
-    shutil.copy(os.path.join(script_dir, 'sets_template.json'), user_sets_file_path)
-sets_file_path = os.path.join(script_dir, 'sets_user.json') #string
-# Check if blocklist_user.json exists, if it doesn't create it.
-if not os.path.exists(user_blocklist_file_path):
-    shutil.copy(os.path.join(script_dir, 'blocklist_template.json'), user_blocklist_file_path)
-model_blocklist_file_path = os.path.join(script_dir, 'blocklist_user.json') #string
+if not os.path.exists(sets_file_path):
+    shutil.copy(os.path.join(script_dir, 'sets_template.json'), sets_file_path)
+model_blocklist_file_path = os.path.join(script_dir, 'blocklist_user.json')
+if not os.path.exists(model_blocklist_file_path):
+    shutil.copy(os.path.join(script_dir, 'blocklist_template.json'), model_blocklist_file_path)
+
 if not os.path.exists(sets_file_path):
     print("Thumbnailizer Error: Unable to locate or create the sets_user.json file.")
 if not os.path.exists(model_blocklist_file_path):
@@ -67,6 +73,17 @@ gallery_height = 1000 #int
 thumbnail_columns = 6 #int
 gallery_fit = "contain" #str
 
+# HRFix global config
+hrfix_config_file = os.path.join(script_dir, "hrfix_config.json")
+
+def load_hrfix_config():
+    try:
+        with open(hrfix_config_file, "r") as f:
+            return json.load(f)
+    except Exception as e:
+        print(f"Warning: could not load hrfix_config.json: {e}")
+        return {"enabled": False}
+        
 # Load json data
 def load_json_data():
     global data
@@ -182,31 +199,49 @@ def get_relevant_thumbnails(suffix=""):
     thumbnails = []
     missing_thumbnail_path = Path(script_dir) / "card-no-preview.png"
 
-    for model_path in relevant_model_paths:
+    for idx, model_path in enumerate(relevant_model_paths):
         model_path_obj = Path(model_path)
         
         # Correctly split the model name, preserving all but the last extension
         model_stem = model_path_obj.stem
-        base_model_name = model_stem  # Keep the full stem of the model name
         full_model_name = model_path_obj.name
 
+        suffix_files = [
+            f"{model_stem}{suffix}.png",
+            f"{model_stem}{suffix}.jpg"
+        ]
+        default_files = [
+            f"{model_stem}.png",
+            f"{model_stem}.jpg"
+        ]
         # Check for thumbnail with set-specific suffix
-        thumb_file_with_suffix = f"{base_model_name}{suffix}.png"
-        thumbnail_path_with_suffix = Path(ckpt_dir) / model_path_obj.parent / thumb_file_with_suffix
-        
+        thumbnail_paths_with_suffix = [
+            Path(ckpt_dir) / model_path_obj.parent / fname
+            for fname in suffix_files
+        ]
         # Check for thumbnail without set-specific suffix (default)
-        thumb_file_without_suffix = f"{base_model_name}.png"
-        thumbnail_path_without_suffix = Path(ckpt_dir) / model_path_obj.parent / thumb_file_without_suffix
+        thumbnail_paths_without_suffix = [
+            Path(ckpt_dir) / model_path_obj.parent / fname
+            for fname in default_files
+        ]
+
+        label = f"{idx}: {full_model_name}"
 
         # Check for thumbnails in this order: with suffix, without suffix, default
-        if suffix and thumbnail_path_with_suffix.exists():
-            thumbnails.append((str(thumbnail_path_with_suffix), full_model_name))
-        elif suffix and not thumbnail_path_with_suffix.exists():
-            thumbnails.append((str(missing_thumbnail_path), full_model_name))
-        elif not suffix and thumbnail_path_without_suffix.exists():
-            thumbnails.append((str(thumbnail_path_without_suffix), full_model_name))
+        if suffix:
+            for path in thumbnail_paths_with_suffix:
+                if path.exists():
+                    thumbnails.append((str(path), label))
+                    break
+            else:
+                thumbnails.append((str(missing_thumbnail_path), label))
         else:
-            thumbnails.append((str(missing_thumbnail_path), full_model_name))
+            for path in thumbnail_paths_without_suffix:
+                if path.exists():
+                    thumbnails.append((str(path), label))
+                    break
+            else:
+                thumbnails.append((str(missing_thumbnail_path), label))
 
     return thumbnails
 
@@ -282,7 +317,7 @@ def generate_thumbnail_for_model(generation_set_data, model_name, suffix, model_
 
         # Set up processing parameters
         p = processing.StableDiffusionProcessingTxt2Img(
-            sd_model=shared.sd_model,
+            sd_model=webui_shared.sd_model,
             prompt=generation_set_data.get("prompt", "Default Prompt"),
             negative_prompt=generation_set_data.get("negativePrompt", ""),
             steps=int(generation_set_data.get("steps", 25)),
@@ -293,6 +328,129 @@ def generate_thumbnail_for_model(generation_set_data, model_name, suffix, model_
             seed=int(generation_set_data.get("seed", -1)),
             override_settings={"sd_model_checkpoint": model_path}
         )
+
+        sched = (generation_set_data.get("scheduleType")
+                or generation_set_data.get("scheduler")
+                or generation_set_data.get("schedule"))
+
+        if sched:
+            set_ok = False
+
+            # Prefer setting it directly on the processing object
+            for attr in ("scheduler", "schedule_type"):
+                if hasattr(p, attr):
+                    setattr(p, attr, sched)
+                    print(f"Using scheduler via '{attr}': {sched}")
+                    set_ok = True
+                    break
+
+            # Fallback: only write to override_settings if the option actually exists
+            if not set_ok:
+                labels = getattr(webui_shared.opts, "data_labels", {})
+                if "schedule_type" in labels:
+                    p.override_settings["schedule_type"] = sched
+                    print(f"Using scheduler via override_settings['schedule_type']: {sched}")
+                    set_ok = True
+                elif "scheduler" in labels:
+                    p.override_settings["scheduler"] = sched
+                    print(f"Using scheduler via override_settings['scheduler']: {sched}")
+                    set_ok = True
+
+            if not set_ok:
+                print(f"Scheduler not supported by this build; ignoring: {sched}")
+
+        # --- Kohya HRFix integration ---
+        hrfix_cfg = load_hrfix_config()
+        if hrfix_cfg.get("enabled", False):
+            try:
+                # Try normal import first (if kohya_hrfix.py is on sys.path)
+                from kohya_hrfix import opPatchModelAddDownscale
+            except ImportError:
+                # Fallback: import directly from Forge's built-in extension location
+                import importlib.util
+                from modules import paths as webui_paths
+                webui_root = webui_paths.script_path
+                hrfix_path = os.path.join(
+                    webui_root,
+                    "extensions-builtin",
+                    "sd_forge_kohya_hrfix",
+                    "scripts",
+                    "kohya_hrfix.py",
+                )
+                if not os.path.exists(hrfix_path):
+                    raise ImportError(f"kohya_hrfix not found at: {hrfix_path}")
+
+                spec = importlib.util.spec_from_file_location("kohya_hrfix", hrfix_path)
+                kohya_hrfix = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(kohya_hrfix)
+                opPatchModelAddDownscale = kohya_hrfix.opPatchModelAddDownscale
+                print("Loaded kohya_hrfix via fallback importer.")
+
+            try:
+                active = hrfix_cfg.get("activeProfile", "")
+                profiles = hrfix_cfg.get("profiles", {})
+                prof = profiles.get(active, {})
+
+                block_number         = int(prof.get("blockNumber", 3))
+                downscale_factor     = float(prof.get("downscaleFactor", 2.0))
+                start_percent        = float(prof.get("startPercent", 0.0))
+                end_percent          = float(prof.get("endPercent", 0.35))
+                downscale_after_skip = bool(prof.get("downscaleAfterSkip", True))
+                downscale_method     = prof.get("downscaleMethod", "bicubic")
+                upscale_method       = prof.get("upscaleMethod", "bicubic")
+
+                # Locate UNet (fallback if forge_objects is not present)
+                unet = getattr(getattr(p.sd_model, "forge_objects", None), "unet", None)
+                if unet is None:
+                    unet = getattr(p.sd_model, "model", None)
+                if unet is None:
+                    raise RuntimeError("Could not locate UNet to apply Kohya HRFix")
+
+                # Patch once
+                if not getattr(unet, "_kohya_hrfix_patched", False):
+                    unet = opPatchModelAddDownscale.patch(
+                        unet,
+                        block_number,
+                        downscale_factor,
+                        start_percent,
+                        end_percent,
+                        downscale_after_skip,
+                        downscale_method,
+                        upscale_method
+                    )[0]
+                    setattr(unet, "_kohya_hrfix_patched", True)
+
+                    # If we came from forge_objects, put it back there
+                    if hasattr(getattr(p.sd_model, "forge_objects", None), "unet"):
+                        p.sd_model.forge_objects.unet = unet
+                    else:
+                        if hasattr(p.sd_model, "model"):
+                            p.sd_model.model = unet
+                else:
+                    print("Kohya HRFix: UNet already patched; skipping reapply")
+
+                # Ensure metadata dict exists
+                if not hasattr(p, "extra_generation_params"):
+                    p.extra_generation_params = {}
+
+                # Optional metadata
+                p.extra_generation_params.update(dict(
+                    kohya_hrfix_enabled=True,
+                    kohya_hrfix_profile=active,
+                    kohya_hrfix_block_number=block_number,
+                    kohya_hrfix_downscale_factor=downscale_factor,
+                    kohya_hrfix_start_percent=start_percent,
+                    kohya_hrfix_end_percent=end_percent,
+                    kohya_hrfix_downscale_after_skip=downscale_after_skip,
+                    kohya_hrfix_downscale_method=downscale_method,
+                    kohya_hrfix_upscale_method=upscale_method,
+                ))
+
+                print(f"Kohya HRFix enabled (profile={active}, block={block_number}, factor={downscale_factor})")
+            except Exception as e:
+                print(f"Warning: failed to apply Kohya HRFix: {e}")
+        else:
+            print("Kohya HRFix disabled (see hrfix_config.json)")
 
         # Find the full path of the model
         model_name_without_ext = model_name.rsplit('.', 1)[0]
@@ -307,7 +465,10 @@ def generate_thumbnail_for_model(generation_set_data, model_name, suffix, model_
         output_path = model_directory / output_filename
 
         # Check if thumbnail already exists and skip if not overwriting
-        if not overwrite and (model_directory / f"{output_filename}.png").exists():
+        if not overwrite and (
+            (model_directory / f"{output_filename}.png").exists() or
+            (model_directory / f"{output_filename}.jpg").exists()
+        ):
             print(f"Thumbnail already exists for {model_name}, skipping...")
             return
         
@@ -342,7 +503,7 @@ def generate_thumbnail_for_model(generation_set_data, model_name, suffix, model_
         # Ensure that images were generated
         if not processed or not processed.images:
             raise ValueError("No images were generated.")
-        print(f"\n\nThumbnail generated and saved as {output_path}.png")
+        print(f"\n\nThumbnail generated and saved as {output_path}.png (or .jpg)")
     except Exception as e:
         print(f"Error in generating thumbnail for {model_name}: {e}")
         traceback.print_exc()
@@ -402,13 +563,15 @@ def generate_thumbnail_for_model_and_set(model_name, model_path, set_item, suffi
         generation_set_data = apply_override_settings(generation_set_data, override_settings)
     
     # Use the full model name without extension for the thumbnail
+    model_directory = Path(ckpt_dir) / Path(model_path).parent
     model_name_without_ext = model_name.rsplit('.', 1)[0]
-    thumbnail_file_name = f"{model_name_without_ext}{suffix}.png"
-    thumbnail_path = Path(ckpt_dir) / Path(model_path).parent / thumbnail_file_name
+    output_filename = f"{model_name_without_ext}{suffix}"
+    thumbnail_path_png = model_directory / f"{output_filename}.png"
+    thumbnail_path_jpg = model_directory / f"{output_filename}.jpg"
     
-    print(f"Checking if thumbnail exists: {thumbnail_path}")
+    print(f"Checking if thumbnail exists: {thumbnail_path_png} or {thumbnail_path_jpg}")
     
-    if not overwrite and thumbnail_path.exists():
+    if not overwrite and (thumbnail_path_png.exists() or thumbnail_path_jpg.exists()):
         print(f"Thumbnail already exists for {model_name} in set {set_item['displayName']}, skipping...")
         return
     
@@ -435,14 +598,13 @@ def generate_thumbnail_for_model_and_set(model_name, model_path, set_item, suffi
     
 # Thumbnailizer UI
 def on_ui_tabs():
-    global current_suffix, gallery, blocked_paths, current_set_name, set_data
-    current_suffix = ''    # Initialize with empty string
+    global current_suffix, gallery, blocked_paths, current_set_name, set_data, sets_file_path
+    current_suffix = ''
 
-    # Load choices from JSON
-    with open(sets_file_path, 'r') as file:
-        data = json.load(file)
+    # Load initial data
+    load_json_data()
     set_choices = [item["displayName"] for item in data["sets"]]
-    
+
     # Function to save model blocklist to a file
     def save_model_blocklist(selected_models):
         with open(model_blocklist_file_path, 'w') as f:
@@ -451,17 +613,61 @@ def on_ui_tabs():
         return "Model blocklist saved!"
 
     with gr.Blocks(analytics_enabled=False) as ui_component:
-        # Apply CSS style
         gr.Markdown(f"<link rel='stylesheet' type='text/css' href='{script_dir}/style.css'>")
 
-        ######################## SET SETTINGS SECTION ########################
+        ######################## SET & CONFIG MANAGER SECTION ########################
         with gr.Box(elem_classes="ch_box"):
-            # Set List Dropdown
             with gr.Row():
-                set_dropdown = gr.Dropdown(choices=set_choices, label="Set List", value="Default")
-            # Display the path to edit the sets
+                sets_file_selector = gr.Dropdown(
+                    label="Sets Config File",
+                    choices=available_sets_files,
+                    value=os.path.basename(sets_file_path)
+                )
+                set_dropdown = gr.Dropdown(
+                    choices=set_choices,
+                    label="Set List",
+                    value="Default"
+                )
+                reload_sets_button = gr.Button("🔄 Reload JSON")
+
+            reload_message = gr.Markdown(visible=False)
+
+            def switch_sets_file(selected_file):
+                global sets_file_path, current_set_name, set_data, current_suffix, set_choices
+                sets_file_path = get_sets_file_path(selected_file)
+                load_json_data()
+                set_choices = [item["displayName"] for item in data["sets"]]
+                if current_set_name not in set_choices:
+                    current_set_name = set_choices[0] if set_choices else ""
+                set_data = next((s for s in data["sets"] if s["displayName"] == current_set_name), None)
+                if set_data and isinstance(set_data, dict) and "suffix" in set_data:
+                    current_suffix = f".{set_data['suffix']}" if set_data['suffix'] else ""
+                else:
+                    current_suffix = ""
+                    print("Thumbnailizer Warning: No valid set_data or suffix found.")
+                return gr.update(choices=set_choices, value=current_set_name)
+
+            def reload_sets_json():
+                load_json_data()
+                set_choices = [item["displayName"] for item in data["sets"]]
+                return gr.update(choices=set_choices), "✅ Set list refreshed"
+
+            sets_file_selector.change(
+                fn=switch_sets_file,
+                inputs=[sets_file_selector],
+                outputs=[set_dropdown]
+            )
+
+            reload_sets_button.click(
+                fn=reload_sets_json,
+                inputs=[],
+                outputs=[set_dropdown, reload_message]
+            )
+
             with gr.Row():
-                gr.Markdown("To edit the sets, open this JSON with a text editor: `{}`".format(user_sets_file_path))
+                gr.Markdown(lambda selected_file: f"To edit the sets, open this JSON with a text editor: `{get_sets_file_path(selected_file)}`", inputs=[sets_file_selector])
+
+
 
         ######################## GENERATE SECTION ########################
         with gr.Box(elem_classes="ch_box"):
@@ -490,8 +696,8 @@ def on_ui_tabs():
                 end_index = int(end_index)
                 
                 # Get the current set data
-                current_set_data = get_set_data(set_name)
-                current_suffix = f".{current_set_data['suffix']}" if current_set_data['suffix'] else ''
+                current_set_data = get_set_data(set_name) or {}
+                current_suffix = f".{current_set_data.get('suffix', '')}" if current_set_data.get("suffix") else ""
                 
                 thread = threading.Thread(target=generate_thumbnails, args=(set_name, current_set_data, current_suffix, overwrite, start_index, end_index, use_override_settings))
                 thread.start()

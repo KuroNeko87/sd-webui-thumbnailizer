@@ -1,0 +1,15 @@
+# Override settings for Thumbnailizer
+# Leave value empty to use default from sets_user.json
+prompt=
+negativePrompt=
+sampler=
+scheduler=
+steps=
+width=
+height=
+cfgScale=
+seed=
+prompt_prefix=
+prompt_suffix=
+negative_prompt_prefix=
+negative_prompt_suffix=
