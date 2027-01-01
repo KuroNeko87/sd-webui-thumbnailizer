@@ -1,5 +1,7 @@
 {
   "enabled": true,
+  "mode": "auto",
+  "_help": "mode: auto = only for images larger than the model's native size (where deep shrink helps), always = every UNet image, off = never. A set can force a profile with \"hrfix\": \"soft\" or disable it with \"hrfix\": false. Needs the kohya-hrfix-neo extension; skipped on Flux/Z-Image/Anima.",
   "activeProfile": "balanced",
   "profiles": {
     "soft": {

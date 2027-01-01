@@ -3,7 +3,7 @@
 prompt=
 negativePrompt=
 sampler=
-scheduler=
+scheduler=Automatic
 steps=
 width=
 height=
