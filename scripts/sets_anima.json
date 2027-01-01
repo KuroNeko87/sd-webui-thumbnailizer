@@ -1,0 +1,121 @@
+{
+    "about": "Anima checkpoints. Quality tags, Danbooru tags, then a sentence.",
+    "includePaths": [
+        "sd/Anima"
+    ],
+    "sets": [
+        {
+            "displayName": "Default",
+            "suffix": "",
+            "prompt": "masterpiece, best quality, score_7, safe, 1girl, solo, adult woman, mature female, knight, polished plate armor, gold trim, silver necklace, upper body, portrait, looking at viewer, castle, stone wall, outdoors, day, sunlight, depth of field, fantasy. A close-up portrait of an adult woman in her thirties dressed as a knight, wearing polished steel plate armor with finely engraved gold trim and a delicate silver necklace.",
+            "negativePrompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, bad anatomy, bad hands, watermark, signature, text",
+            "sampler": "ER SDE",
+            "scheduler": "Beta",
+            "steps": 32,
+            "cfgScale": 4.5,
+            "shift": 3.0,
+            "width": 832,
+            "height": 1216,
+            "seed": 301368191
+        },
+        {
+            "displayName": "Preview",
+            "suffix": "preview",
+            "prompt": "masterpiece, best quality, score_7, safe, 1boy, solo, adult man, mature male, beard, upper body, portrait, sitting, bar, indoors, neon lights, dim lighting, depth of field. A cinematic close-up portrait of a bearded man in his thirties sitting at a dimly lit bar.",
+            "negativePrompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, bad anatomy, bad hands, watermark, signature, text",
+            "sampler": "ER SDE",
+            "scheduler": "Beta",
+            "steps": 32,
+            "cfgScale": 4.5,
+            "shift": 3.0,
+            "width": 832,
+            "height": 1216,
+            "seed": 1907414,
+            "generate": false
+        },
+        {
+            "displayName": "Environment",
+            "suffix": "environment",
+            "prompt": "masterpiece, best quality, score_7, safe, no humans, scenery, landscape, valley, waterfall, river, cliff, stone building, grass, tree, mist, blue sky, cloud, day, outdoors, wide shot. A wide landscape photograph of a lush green valley on a bright day.",
+            "negativePrompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, bad anatomy, bad hands, watermark, signature, text",
+            "sampler": "ER SDE",
+            "scheduler": "Beta",
+            "steps": 32,
+            "cfgScale": 4.5,
+            "shift": 3.0,
+            "width": 1216,
+            "height": 832,
+            "seed": 3522347492
+        },
+        {
+            "displayName": "Fighter",
+            "suffix": "fighter",
+            "prompt": "masterpiece, best quality, score_7, safe, 1boy, solo, adult man, mature male, warrior, armor, scar, fighting stance, holding sword, dynamic angle, cowboy shot, magic, glowing, sparks, ancient temple, indoors, dramatic lighting. A medium shot of a battle-worn adult warrior in scarred leather and steel armor, caught in a dynamic fighting stance with a sword raised.",
+            "negativePrompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, bad anatomy, bad hands, watermark, signature, text",
+            "sampler": "ER SDE",
+            "scheduler": "Beta",
+            "steps": 32,
+            "cfgScale": 4.5,
+            "shift": 3.0,
+            "width": 832,
+            "height": 1216,
+            "seed": 1184119667
+        },
+        {
+            "displayName": "Cat Playing with Ball",
+            "suffix": "cat",
+            "prompt": "masterpiece, best quality, score_7, safe, no humans, animal focus, cat, grey fur, fluffy, playing, yarn ball, red yarn, wooden floor, indoors, window, sunlight, close-up. A close-up photograph of a fluffy grey cat playing with a large ball of red yarn on a wooden floor.",
+            "negativePrompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, bad anatomy, bad hands, watermark, signature, text",
+            "sampler": "ER SDE",
+            "scheduler": "Beta",
+            "steps": 32,
+            "cfgScale": 4.5,
+            "shift": 3.0,
+            "width": 1024,
+            "height": 1024,
+            "seed": 2804137
+        },
+        {
+            "displayName": "Sports Car",
+            "suffix": "sportscar",
+            "prompt": "masterpiece, best quality, score_7, safe, no humans, vehicle focus, sports car, red car, driving, coastal road, ocean, cliff, sunset, golden hour, motion blur, outdoors. A sleek red sports car drives along a winding coastal road at golden hour.",
+            "negativePrompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, bad anatomy, bad hands, watermark, signature, text",
+            "sampler": "ER SDE",
+            "scheduler": "Beta",
+            "steps": 32,
+            "cfgScale": 4.5,
+            "shift": 3.0,
+            "width": 1216,
+            "height": 832,
+            "seed": 77441902
+        },
+        {
+            "displayName": "Bird in Flight",
+            "suffix": "bird",
+            "prompt": "masterpiece, best quality, score_7, safe, no humans, animal focus, bird, bald eagle, flying, spread wings, feathers, talons, mountain, lake, blue sky, outdoors, day. A telephoto photograph of a bald eagle in flight with its wings fully spread, swooping low over a mountain lake.",
+            "negativePrompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, bad anatomy, bad hands, watermark, signature, text",
+            "sampler": "ER SDE",
+            "scheduler": "Beta",
+            "steps": 32,
+            "cfgScale": 4.5,
+            "shift": 3.0,
+            "width": 1216,
+            "height": 832,
+            "seed": 1593574862
+        },
+        {
+            "displayName": "Wildlife Close-up",
+            "suffix": "tiger",
+            "prompt": "masterpiece, best quality, score_7, safe, no humans, animal focus, tiger, close-up, portrait, looking at viewer, orange eyes, whiskers, striped fur, tall grass, outdoors, depth of field. A close-up photograph of a tiger's face as it rests in tall golden grass.",
+            "negativePrompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, bad anatomy, bad hands, watermark, signature, text",
+            "sampler": "ER SDE",
+            "scheduler": "Beta",
+            "steps": 32,
+            "cfgScale": 4.5,
+            "shift": 3.0,
+            "width": 1024,
+            "height": 1024,
+            "seed": 1357246800
+        }
+    ]
+}

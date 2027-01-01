@@ -1,0 +1,121 @@
+{
+    "about": "Z-Image Turbo checkpoints. Long natural language prompts, 9 steps, CFG 1, shift 9, no negative prompt.",
+    "includePaths": [
+        "sd/ZImageTurbo"
+    ],
+    "sets": [
+        {
+            "displayName": "Default",
+            "suffix": "",
+            "prompt": "A close-up portrait of an adult woman in her thirties dressed as a knight, wearing polished steel plate armor with finely engraved gold trim and a delicate silver necklace. She looks calmly at the camera. Behind her, slightly out of focus, stands a fortified stone keep with narrow arrow slits under a clear blue sky. Soft, warm sunlight falls across her face and glints on the edges of the armor, showing natural skin texture and fine scratches in the metal.",
+            "negativePrompt": "",
+            "sampler": "Euler",
+            "scheduler": "Beta",
+            "steps": 9,
+            "cfgScale": 1.0,
+            "shift": 9.0,
+            "width": 832,
+            "height": 1216,
+            "seed": 301368191
+        },
+        {
+            "displayName": "Preview",
+            "suffix": "preview",
+            "prompt": "A cinematic close-up portrait of a bearded man in his thirties sitting at a dimly lit bar. Pink and blue neon signs cast colorful light across his face and beard, and rows of bottles glow softly out of focus behind him. He has a thoughtful expression, and the scene feels quiet and moody, with natural skin texture and shallow depth of field.",
+            "negativePrompt": "",
+            "sampler": "Euler",
+            "scheduler": "Beta",
+            "steps": 9,
+            "cfgScale": 1.0,
+            "shift": 9.0,
+            "width": 832,
+            "height": 1216,
+            "seed": 1907414,
+            "generate": false
+        },
+        {
+            "displayName": "Environment",
+            "suffix": "environment",
+            "prompt": "A wide landscape photograph of a lush green valley on a bright day. A tall waterfall pours down a rocky cliff into a clear river that winds toward the viewer, and fine mist rises where the water lands. An old stone building stands on the cliffside, partly covered in ivy. Scattered white clouds drift across a deep blue sky. There are no people in the scene.",
+            "negativePrompt": "",
+            "sampler": "Euler",
+            "scheduler": "Beta",
+            "steps": 9,
+            "cfgScale": 1.0,
+            "shift": 9.0,
+            "width": 1216,
+            "height": 832,
+            "seed": 3522347492
+        },
+        {
+            "displayName": "Fighter",
+            "suffix": "fighter",
+            "prompt": "A medium shot of a battle-worn adult warrior in scarred leather and steel armor, caught in a dynamic fighting stance with a sword raised. Swirling ribbons of glowing blue magical energy circle around him and throw bright sparks into the air. Behind him are the tall, cracked stone columns of an ancient temple. Dramatic side lighting, strong shadows and a cinematic sense of motion.",
+            "negativePrompt": "",
+            "sampler": "Euler",
+            "scheduler": "Beta",
+            "steps": 9,
+            "cfgScale": 1.0,
+            "shift": 9.0,
+            "width": 832,
+            "height": 1216,
+            "seed": 1184119667
+        },
+        {
+            "displayName": "Cat Playing with Ball",
+            "suffix": "cat",
+            "prompt": "A close-up photograph of a fluffy grey cat playing with a large ball of red yarn on a wooden floor. One paw rests on top of the ball while a loose strand of yarn trails across the boards. Soft light from a nearby window picks out individual hairs and whiskers, and the cozy room behind the cat is gently blurred.",
+            "negativePrompt": "",
+            "sampler": "Euler",
+            "scheduler": "Beta",
+            "steps": 9,
+            "cfgScale": 1.0,
+            "shift": 9.0,
+            "width": 1024,
+            "height": 1024,
+            "seed": 2804137
+        },
+        {
+            "displayName": "Sports Car",
+            "suffix": "sportscar",
+            "prompt": "A sleek red sports car drives along a winding coastal road at golden hour. Low sunlight reflects along its glossy bodywork, and the road surface and guard rail blur with speed while the car stays sharp. On one side a steep cliff rises, and on the other the ocean stretches to a glowing orange horizon. Professional automotive photography seen from the front side.",
+            "negativePrompt": "",
+            "sampler": "Euler",
+            "scheduler": "Beta",
+            "steps": 9,
+            "cfgScale": 1.0,
+            "shift": 9.0,
+            "width": 1216,
+            "height": 832,
+            "seed": 77441902
+        },
+        {
+            "displayName": "Bird in Flight",
+            "suffix": "bird",
+            "prompt": "A telephoto photograph of a bald eagle in flight with its wings fully spread, swooping low over a mountain lake. Its talons reach forward and every feather on its wings is clearly visible. Snow-capped mountains and dark pine trees are softly out of focus in the background, and the eagle is lit by crisp morning light.",
+            "negativePrompt": "",
+            "sampler": "Euler",
+            "scheduler": "Beta",
+            "steps": 9,
+            "cfgScale": 1.0,
+            "shift": 9.0,
+            "width": 1216,
+            "height": 832,
+            "seed": 1593574862
+        },
+        {
+            "displayName": "Wildlife Close-up",
+            "suffix": "tiger",
+            "prompt": "A close-up photograph of a tiger's face as it rests in tall golden grass. Its intense amber eyes look directly at the camera. The long white whiskers, wet nose and striped orange and black fur are shown in fine detail, while blades of grass blur softly in the foreground and background. The light is warm and even.",
+            "negativePrompt": "",
+            "sampler": "Euler",
+            "scheduler": "Beta",
+            "steps": 9,
+            "cfgScale": 1.0,
+            "shift": 9.0,
+            "width": 1024,
+            "height": 1024,
+            "seed": 1357246800
+        }
+    ]
+}
